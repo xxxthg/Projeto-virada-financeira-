@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b14">
+<title>Projeto Virada Financeira | Diagnóstico gratuito</title>
+<style>
+:root{--bg:#080b14;--panel:#111827;--panel2:#172235;--blue:#287bff;--cyan:#45c7ff;--text:#f4f7fb;--muted:#9aa9bd;--line:#26354b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#15366b 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{width:min(100% - 32px,680px);margin:0 auto;padding:34px 0 50px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}.logo{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:white;font-weight:900}
+.hero{padding:42px 0 25px}.eyebrow{color:#65b5ff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:12px 0}.hero p,.muted{color:var(--muted)}.hero p{max-width:520px}
+.btn{border:0;border-radius:12px;background:linear-gradient(100deg,#1765ed,#258bff);color:white;padding:15px 20px;font-weight:800;font-size:15px;width:100%;cursor:pointer;box-shadow:0 8px 25px #1265ed33}.btn:disabled{opacity:.4;cursor:not-allowed}
+.card{background:linear-gradient(145deg,#121d2e,#0f1725);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:12px}.track{height:6px;background:#25344a;border-radius:20px;overflow:hidden;margin-bottom:26px}.bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0;transition:width .25s}
+h2{font-size:23px;line-height:1.25;margin:0 0 20px}.answers{display:grid;gap:10px}.answer{display:flex;gap:12px;align-items:center;text-align:left;padding:15px;border:1px solid #2a3b54;background:#121f31;color:var(--text);border-radius:13px;cursor:pointer;font:inherit}.answer:focus,.answer:hover{border-color:#4b9aff;background:#172b46}.answer.selected{border-color:#4098ff;background:#15345a;box-shadow:inset 0 0 0 1px #4098ff}.letter{width:27px;height:27px;flex:0 0 27px;border:1px solid #48617f;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#9bcaff}.nav{display:flex;gap:10px;margin-top:22px}.secondary{background:#1a2638;border:1px solid #34445b;color:var(--text);border-radius:12px;padding:13px 17px;font-weight:700;cursor:pointer}.nav .btn{flex:1}
+.result-tag{display:inline-block;border:1px solid #2867b8;color:#8fc4ff;background:#10284a;padding:6px 10px;border-radius:30px;font-size:12px;font-weight:800}.result h2{font-size:29px;margin:14px 0 8px}.result h3{font-size:16px;margin:22px 0 8px}.result li{margin:8px 0;color:#d5dfec}.offer{margin-top:20px;border:1px solid #2867b8;background:linear-gradient(145deg,#10284a,#101b2b);border-radius:16px;padding:19px}.price{font-size:30px;font-weight:900;margin:5px 0}.foot{font-size:12px;color:#8798ae;margin-top:24px;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><div class="logo">V</div><span>PROJETO VIRADA FINANCEIRA</span></div>
+  <section id="intro" class="hero">
+    <div class="eyebrow">Diagnóstico financeiro gratuito</div>
+    <h1>Entenda para onde seu dinheiro está indo.</h1>
+    <p>Responda a 15 perguntas rápidas e descubra qual área da sua vida financeira merece atenção primeiro.</p>
+    <p class="muted">Leva cerca de 3 a 5 minutos. Não pedimos seus dados pessoais.</p>
+    <button class="btn" id="start">Começar meu diagnóstico</button>
+  </section>
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="meta"><span id="counter">Pergunta 1 de 15</span><span id="percent">7%</span></div>
+    <div class="track"><div class="bar" id="bar"></div></div>
+    <h2 id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <div class="nav"><button class="secondary" id="back">Voltar</button><button class="btn" id="next" disabled>Continuar</button></div>
+  </section>
+  <section id="result" class="card result hidden"></section>
+  <p class="foot">Este questionário é educativo e não substitui orientação financeira individual. Suas respostas são processadas nesta página e não são enviadas a um servidor.</p>
+</main>
+<script>
+const questions=[
+["Como você costuma chegar ao final do mês?",["Com dinheiro sobrando","Com pouco dinheiro","Sem dinheiro algum","Precisando de dinheiro emprestado"]],
+["Sua renda mensal é suficiente para pagar suas despesas?",["Sim, e ainda sobra","Sim, mas sobra pouco","Às vezes falta","Não é suficiente"]],
+["Quanto da sua renda está comprometida com dívidas e parcelas?",["Não tenho dívidas","Até 20%","Entre 20% e 50%","Mais de 50%"]],
+["Você sabe exatamente quanto gasta por mês?",["Sim, acompanho tudo","Tenho uma ideia aproximada","Não controlo direito","Só percebo quando o dinheiro acaba"]],
+["Quando recebe seu salário, o que costuma fazer?",["Separo primeiro uma parte para guardar","Pago as contas e organizo o restante","Vou gastando conforme aparecem as necessidades","O dinheiro acaba antes do próximo pagamento"]],
+["Você costuma planejar suas compras?",["Sempre","Na maioria das vezes","Raramente","Quase nunca"]],
+["Com que frequência você compra coisas por impulso?",["Quase nunca","Às vezes","Frequentemente","Mesmo sabendo que não deveria comprar"]],
+["Você costuma utilizar cartão de crédito para complementar sua renda?",["Não preciso","Apenas em situações específicas","Frequentemente","Dependo do cartão para fechar o mês"]],
+["Quando aparece uma promoção, você costuma:",["Comprar somente se já precisava do produto","Avaliar se realmente vale a pena","Comprar mesmo sem planejamento","Parcelar porque parece caber no orçamento"]],
+["Você possui uma reserva de emergência?",["Sim, suficiente para vários meses","Tenho algum dinheiro guardado","Tenho muito pouco","Não tenho nada"]],
+["Se surgisse uma despesa inesperada de R$ 1.000, o que faria?",["Pagaria com minha reserva","Conseguiria pagar, mas ficaria apertado","Precisaria parcelar ou pedir emprestado","Não teria como pagar"]],
+["Você consegue guardar dinheiro todos os meses?",["Sim, regularmente","Na maioria dos meses","Raramente","Nunca consigo"]],
+["Qual é sua maior dificuldade financeira atualmente?",["Controlar meus gastos","Evitar compras desnecessárias","Sair das dívidas","Conseguir guardar dinheiro"]],
+["Você tem algum objetivo financeiro definido?",["Sim, com prazo e valor definidos","Tenho objetivos, mas sem planejamento","Ainda não sei exatamente o que quero","Minha prioridade é conseguir chegar ao fim do mês"]],
+["Se sua situação financeira continuar como está, como imagina os próximos 12 meses?",["Provavelmente estarei melhor","Devo continuar praticamente igual","Posso acabar acumulando mais dívidas","Não sei como vou conseguir me organizar"]]
+];
+const profiles={
+organizer:{name:"Desorganização financeira",desc:"Seu primeiro passo é enxergar com clareza o caminho do dinheiro. Sem um registro simples de entradas, contas e gastos, fica difícil perceber onde ajustar.",steps:["Anote toda entrada e saída por 30 dias.","Separe despesas fixas, variáveis e parcelas.","Faça uma revisão semanal de 10 minutos." ]},
+impulse:{name:"Consumo por impulso",desc:"Algumas decisões de compra podem estar atrapalhando seus objetivos. Criar uma pausa entre a vontade e o pagamento ajuda a recuperar o controle.",steps:["Espere 24 horas antes de compras não essenciais.","Defina um limite semanal para gastos livres.","Revise assinaturas e compras parceladas."]},
+debt:{name:"Sobrecarga com dívidas",desc:"As parcelas e compromissos financeiros parecem ocupar uma parte importante da sua renda. O foco inicial é organizar tudo e evitar que novas dívidas se acumulem.",steps:["Liste cada dívida, saldo, parcela e juros.","Priorize entender as dívidas mais caras.","Negocie parcelas que caibam no orçamento, sem assumir novos compromissos impensados."]},
+income:{name:"Renda comprometida",desc:"Suas respostas indicam que as despesas essenciais podem estar muito próximas ou acima da renda. Nesse cenário, cortar pequenos gastos pode não resolver tudo: é importante olhar o orçamento completo.",steps:["Liste moradia, alimentação, transporte e contas básicas.","Identifique despesas negociáveis e possíveis apoios.","Avalie alternativas realistas para aumentar a renda."]},
+saving:{name:"Dificuldade para poupar",desc:"Você pode até conseguir pagar as contas, mas ainda não transformou a economia em um hábito. Começar com uma meta pequena e possível costuma ser mais sustentável.",steps:["Defina uma quantia inicial que não comprometa contas essenciais.","Guarde assim que receber, mesmo que seja pouco.","Construa primeiro uma pequena reserva para imprevistos."]}
+};
+let current=0, answers=Array(15).fill(null);
+const $=id=>document.getElementById(id);
+function show(id){["intro","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function render(){
+ const q=questions[current]; $("counter").textContent=`Pergunta ${current+1} de 15`;
+ const p=Math.round((current+1)/15*100);$("percent").textContent=p+"%";$("bar").style.width=p+"%";
+ $("question").textContent=q[0];$("answers").innerHTML="";
+ q[1].forEach((label,i)=>{const b=document.createElement("button");b.className="answer"+(answers[current]===i?" selected":"");b.type="button";b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span></span>`;b.lastElementChild.textContent=label;b.onclick=()=>{answers[current]=i;render()};$("answers").appendChild(b)});
+ $("back").disabled=current===0;$("back").style.opacity=current===0?".45":"1";$("next").disabled=answers[current]===null;$("next").textContent=current===14?"Ver meu resultado":"Continuar";
+}
+function calculate(){
+ const s={organizer:0,impulse:0,debt:0,income:0,saving:0};
+ // Dimension scores from answers; high answers indicate more difficulty.
+ [3,5,8].forEach(i=>s.organizer+=answers[i]??0);
+ [6,8].forEach(i=>s.impulse+=answers[i]??0);
+ [2,7,10].forEach(i=>s.debt+=answers[i]??0);
+ [0,1,7,10].forEach(i=>s.income+=answers[i]??0);
+ [4,9,11,13].forEach(i=>s.saving+=answers[i]??0);
+ // Direct self-reported primary difficulty receives extra weight.
+ const direct=[["organizer",0],["impulse",1],["debt",2],["saving",3]][answers[12]];
+ if(direct)s[direct[0]]+=3;
+ // Income insufficiency is weighted by the two direct cash-flow questions.
+ if(answers[1]>=2)s.income+=2;if(answers[0]>=2)s.income+=1;
+ const key=Object.keys(s).sort((a,b)=>s[b]-s[a])[0];return {key,s};
+}
+function result(){
+ const {key,s}=calculate(),r=profiles[key];
+ $("result").innerHTML=`<span class="result-tag">SEU DIAGNÓSTICO FINANCEIRO</span><h2>${r.name}</h2><p class="muted">${r.desc}</p><h3>Seus próximos passos</h3><ul>${r.steps.map(x=>`<li>${x}</li>`).join("")}</ul><div class="offer"><div class="eyebrow">Próximo passo</div><h3>Projeto Virada Financeira — Combo completo</h3><p>Planejamento financeiro, controle de gastos, organização de dívidas, método para começar a economizar e guia prático.</p><div class="price">R$ 37,90</div><p class="muted">Esta é uma demonstração da oferta. A compra ainda não está habilitada.</p></div><p class="foot">Este resultado é uma orientação educativa baseada nas respostas, não uma avaliação profissional. Ele não garante resultados financeiros.</p><button class="secondary" style="width:100%;margin-top:18px" onclick="location.reload()">Refazer diagnóstico</button>`;
+ show("result");
+}
+$("start").onclick=()=>{show("quiz");render()};
+$("back").onclick=()=>{if(current>0){current--;render()}};
+$("next").onclick=()=>{if(answers[current]===null)return;if(current<14){current++;render()}else result()};
+</script>
+</body>
+</html>
